@@ -1,4 +1,4 @@
-# Hunger API
+# Entity Food API
 
 `EntityFoodData` provides a custom hunger system for non-player entities that mirrors vanilla's `FoodData`. It supports food level, saturation, exhaustion, natural regeneration, and starvation damage - all governed by the same game rules that control player hunger, plus a Lepidoptera-specific `doAnimalStarvation` rule.
 

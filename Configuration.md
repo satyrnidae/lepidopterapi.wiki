@@ -1,5 +1,3 @@
-# Configuration Extensions
-
 Lepidoptera extends Cloth Config's `YamlConfigSerializer` with comment injection and a nesting interface for multi-section configs.
 
 ## `CommentedYamlConfigSerializer<T>`
