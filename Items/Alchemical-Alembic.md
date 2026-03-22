@@ -1,4 +1,5 @@
 # Alchemical Alembic
+<img width="255" height="301" alt="image" src="https://github.com/user-attachments/assets/bc932801-d0ff-44f0-b6f1-e8f087fb40b8" />
 
 The Alchemical Alembic (`lepidoptera_api:alchemical_alembic`) is a **test item** bundled with Lepidoptera API. It exists solely to provide a concrete, playable item for verifying the breakable crafting, furnace fuel damage, and equipment registry features at runtime. It is not intended as gameplay content.
 
