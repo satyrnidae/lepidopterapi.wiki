@@ -1,6 +1,6 @@
-# Lepidoptera API
-
 Welcome to the Lepidoptera API wiki!
+
+---
 
 Lepidoptera is a shared Minecraft mod library targeting **Fabric**, **NeoForge**, and **Quilt** via [Architectury](https://docs.architectury.dev/). It provides reusable systems for:
 
