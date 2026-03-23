@@ -94,18 +94,6 @@ For `Animal` subclasses, Lepidoptera's `AnimalMixin` intercepts the player right
 
 Unregistered entities behave exactly as in vanilla.
 
-## `TamableAnimalExtensions`
-
-`TamableAnimalExtensions` is mixed into `TamableAnimal` and exposes its packed bit-flag entity data. Use it from mixins targeting `TamableAnimal` subclasses:
-
-```java
-TamableAnimalExtensions ext = TamableAnimalExtensions.cast(tamableAnimal);
-boolean isSitting = ext.getFlag(1);   // bit index varies by entity type
-ext.setFlag(1, true);
-```
-
-The flag bit indices are entity-type-specific - consult the vanilla source for the entity you are targeting. This interface does not define what each bit means; it only provides the accessor.
-
 ## `EntityFoodData` API
 
 | Method | Description |
@@ -142,3 +130,16 @@ Lepidoptera registers a boolean game rule `doAnimalStarvation` (default: `false`
 ```
 /gamerule doAnimalStarvation true
 ```
+---
+
+# `TamableAnimalExtensions`
+
+`TamableAnimalExtensions` is mixed into `TamableAnimal` and exposes its packed bit-flag entity data. Use it from mixins targeting `TamableAnimal` subclasses:
+
+```java
+TamableAnimalExtensions ext = TamableAnimalExtensions.cast(tamableAnimal);
+boolean isSitting = ext.getFlag(1);   // bit index varies by entity type
+ext.setFlag(1, true);
+```
+
+The flag bit indices are entity-type-specific - consult the vanilla source for the entity you are targeting. This interface does not define what each bit means; it only provides the accessor.
