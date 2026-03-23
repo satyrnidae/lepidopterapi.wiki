@@ -7,7 +7,7 @@ Lepidoptera is a shared Minecraft mod library targeting **Fabric**, **NeoForge**
 - **Networking:** cross-platform play-phase packet channels and server-to-client config sync
 - **Equipment:** registry for mapping items and tags to equipment slots, with per-platform auto-equip hooks
 - **Crafting:** shaped recipes that damage remaining items on craft; furnace fuel damage support
-- **Entity food:** custom hunger, saturation, and starvation system for non-player entities
+- **Entity food:** hunger, saturation, and starvation system for non-player entities, activated per entity type via `HungryEntityRegistry` or the `lepidoptera_api:ticks_food` datapack tag
 - **Config:** commented YAML serializer and overlay system for network-pushed config values (requires [Cloth Config](https://modrinth.com/mod/cloth-config))
 - **Utilities:** mod metadata helpers, item stack utilities, annotation support, and translation key builders
 - **Test content:** the [[Items/Alchemical-Alembic|Alchemical Alembic]] item for verifying breakable crafting, furnace fuel damage, and equipment registry in-game

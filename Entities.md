@@ -1,113 +1,118 @@
 # Entity Food API
 
-`EntityFoodData` provides a custom hunger system for non-player entities that mirrors vanilla's `FoodData`. It supports food level, saturation, exhaustion, natural regeneration, and starvation damage - all governed by the same game rules that control player hunger, plus a Lepidoptera-specific `doAnimalStarvation` rule.
+`EntityFoodData` provides a hunger system for non-player entities that mirrors vanilla's `FoodData`. It supports food level, saturation, exhaustion, natural regeneration, and starvation damage - all governed by the same game rules that control player hunger, plus a Lepidoptera-specific `doAnimalStarvation` rule.
 
-## Implementing `HungryEntity`
+Lepidoptera injects hunger onto **every** `LivingEntity` automatically. The `EntityFoodData` instance is always present and accessible; it is only ticked (and persisted to NBT) for entity types that have been registered.
 
-Implement the `HungryEntity` interface on your entity class and hold an `EntityFoodData` instance:
+## Registering your entity
+
+There are three equivalent ways to enroll an entity type in the hunger system:
+
+### By entity type (Java)
 
 ```java
-public class HungryWolf extends Wolf implements HungryEntity {
+HungryEntityRegistry.register(EntityType.WOLF);
+```
 
-    private final EntityFoodData foodData = new EntityFoodData();
+Takes effect immediately. Subsequent calls for an already-registered type are silently ignored.
 
-    @Override
-    public EntityFoodData getFoodData() {
-        return foodData;
-    }
+### By tag (Java)
 
-    @Override
-    public void addExhaustion(float exhaustion) {
-        foodData.addExhaustion(exhaustion);
-    }
+```java
+HungryEntityRegistry.register(MyModTags.MY_HUNGRY_ANIMALS);
+```
 
-    @Override
-    public void tick() {
-        super.tick();
-        foodData.tick(this);
-    }
+The tag is resolved to concrete entity types on server data load and on `/reload`.
 
-    @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-    }
+### By datapack tag
 
-    @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        foodData.readAdditionalSaveData(tag);
-    }
+Add your entity type to `lepidoptera_api:ticks_food` in your datapack:
 
-    @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        foodData.addAdditionalSaveData(tag);
-    }
+```json
+// data/lepidoptera_api/tags/entity_type/ticks_food.json
+{
+  "replace": false,
+  "values": [
+    "minecraft:wolf"
+  ]
 }
 ```
 
-Alternatively, you can add the functionality via a Mixin:
+All three approaches are equivalent at runtime.
+
+### Unregistering
 
 ```java
-@Mixin(value = Wolf.class)
-@Implements({
-    @Interface(iface = HungryEntity.class, prefix="hungy$")
-})
-public abstract class WolfMixin extends TamableEntity {
-    private WolfMixin(Level level) {
-        super (level);
-        NotInitializable.mixinClass(WolfMixin.class);
-    }
-
-    @Unique
-    private final EntityFoodData hungryWolf$foodData = new EntityFoodData();
-
-    @Intrinsic
-    public EntityFoodData hungy$getFoodData() {
-        return hungryWolf$foodData;
-    }
-
-    @Intrinsic
-    public void hungy$addExhaustion(float exhaustion) {
-        hungryWolf$foodData.addExhaustion(exhaustion);
-    }
-
-    @Inject(method = "tick()V", at = @At("TAIL"))
-    public void hungryWolf$onTick(CallbackInfo ci) {
-        hungryWolf$foodData.tick(this);
-    }
-
-    @Inject(method = "readAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V", at = @At("TAIL"))
-    public void hungryWolf$onLoad(CallbackInfo ci, CompoundTag tag) {
-        foodData.readAdditionalSaveData(tag);
-    }
-
-    @Inject(method = "addAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V", at = @At("TAIL"))
-    public void hungryWolf$onSave(CallbackInfo ci, CompoundTag tag) {
-        foodData.addAdditionalSaveData(tag);
-    }
-}
+HungryEntityRegistry.unregister(EntityType.WOLF);           // direct type
+HungryEntityRegistry.unregister(MyModTags.MY_HUNGRY_ANIMALS); // tag
 ```
+
+Unregistering a direct type takes effect immediately. Unregistering a tag removes it from the registry; entities resolved from that tag remain active until the next server data load or `/reload`. The `lepidoptera_api:ticks_food` tag cannot be unregistered.
+
+## Accessing food data
+
+`LivingEntityExtensions` is mixed into every `LivingEntity`. Use the static cast helper to access it:
+
+```java
+LivingEntityExtensions ext = LivingEntityExtensions.cast(entity);
+
+EntityFoodData foodData = ext.getFoodData();
+ext.addExhaustion(0.1f);
+```
+
+All methods are available on every `LivingEntity`, but `EntityFoodData` only advances each tick for registered entity types.
 
 ## Feeding the entity
 
-Feed by explicit level and saturation values, or pass an `ItemStack` directly to read from its `FoodProperties` component:
+Use `LivingEntityExtensions.eat(ItemStack)` for player-driven interactions:
 
 ```java
-// Explicit values
-entity.getFoodData().eat(4, 0.3f);
-
-// From an ItemStack (reads DataComponents.FOOD automatically)
-entity.getFoodData().eat(item, stack);
+boolean ate = LivingEntityExtensions.cast(entity).eat(itemStack);
 ```
 
-## EntityFoodData API
+- Checks `needsFood()` first - returns `false` immediately if the entity is already full.
+- Reads the item's `DataComponents.FOOD` component and delegates to `EntityFoodData.eat(ItemStack)`.
+- Returns `true` if the food was consumed, `false` if the entity was full or the item has no food component.
+- Subclasses may override it to restrict which items are accepted (e.g. only an entity's favourite foods).
+
+To feed explicit values regardless of hunger state, call `EntityFoodData` directly:
+
+```java
+entity.getFoodData().eat(4, 0.3f);         // explicit food + saturation
+entity.getFoodData().eat(itemStack);       // reads from FOOD component; no hunger check
+```
+
+> **Prefer `LivingEntityExtensions.eat()` for most use cases.** Direct `EntityFoodData` calls bypass the hunger check and any overriding entity logic.
+
+### Automatic feeding interaction
+
+For `Animal` subclasses, Lepidoptera's `AnimalMixin` intercepts the player right-click interaction. When a player holds an item that passes `isFood()` and the entity is registered in `HungryEntityRegistry`:
+
+1. `LivingEntityExtensions.eat(itemStack)` is called. If it returns `true` (entity was hungry and accepted the item), the item is consumed from the player's hand.
+2. Vanilla breeding and baby-aging are bypassed for this interaction - the entity ate instead of breeding.
+3. `HAPPY_VILLAGER` particles trickle from the entity for 2 seconds (one particle every 4 ticks).
+
+Unregistered entities behave exactly as in vanilla.
+
+## `TamableAnimalExtensions`
+
+`TamableAnimalExtensions` is mixed into `TamableAnimal` and exposes its packed bit-flag entity data. Use it from mixins targeting `TamableAnimal` subclasses:
+
+```java
+TamableAnimalExtensions ext = TamableAnimalExtensions.cast(tamableAnimal);
+boolean isSitting = ext.getFlag(1);   // bit index varies by entity type
+ext.setFlag(1, true);
+```
+
+The flag bit indices are entity-type-specific - consult the vanilla source for the entity you are targeting. This interface does not define what each bit means; it only provides the accessor.
+
+## `EntityFoodData` API
 
 | Method | Description |
 |---|---|
-| `eat(int level, float saturation)` | Adds food level and saturation. Food is capped at 20; saturation is capped at the current food level. |
-| `eat(Item, ItemStack)` | Reads `FoodProperties` from the stack's data components and calls `eat`. No-ops if the stack has no food component. |
-| `tick(LivingEntity)` | Advances the hunger simulation one tick. Call from your entity's `tick()`. |
+| `eat(int level, float saturation)` | Adds food level and saturation directly. Food is capped at 20; saturation is capped at the current food level. |
+| `eat(ItemStack)` | Reads `FoodProperties` from the stack's `DataComponents.FOOD` component and calls `eat`. Returns `false` if the stack has no food component. |
+| `tick(LivingEntity)` | Advances the hunger simulation one tick. Called automatically for registered entity types. |
 | `needsFood()` | Returns `true` if food level is below 20. |
 | `getFoodLevel()` | Current food level (0–20). |
 | `getLastFoodLevel()` | Food level as of the previous tick. |
@@ -117,8 +122,8 @@ entity.getFoodData().eat(item, stack);
 | `setFoodLevel(int)` | Forcibly sets the food level. |
 | `setSaturation(float)` | Forcibly sets the saturation level. |
 | `setExhaustion(float)` | Forcibly sets the exhaustion level. |
-| `readAdditionalSaveData(CompoundTag)` | Deserializes food state from NBT. Call from your entity's `readAdditionalSaveData`. |
-| `addAdditionalSaveData(CompoundTag)` | Serializes food state to NBT. Call from your entity's `addAdditionalSaveData`. |
+| `readAdditionalSaveData(CompoundTag)` | Deserializes food state from NBT. Called automatically for registered entity types. |
+| `addAdditionalSaveData(CompoundTag)` | Serializes food state to NBT. Called automatically for registered entity types. |
 
 ## Tick behavior
 
@@ -126,14 +131,14 @@ Each tick:
 
 1. If exhaustion exceeds 4.0, it is reduced by 4.0 and one point of saturation is consumed. If saturation is already zero and difficulty is not Peaceful, one food level is lost.
 2. If `naturalRegeneration` is enabled and the entity is hurt:
-   - At full food (20) with saturation remaining: heals up to 6/6 HP per 10 ticks (fast regen).
+   - At full food (20) with saturation remaining: heals up to 6 HP per 10 ticks (fast regen).
    - At food ≥ 18: heals 1 HP per 80 ticks (slow regen).
 3. If food level is 0 and `doAnimalStarvation` is enabled, the entity takes 1 starvation damage every 80 ticks. Damage is only applied if health thresholds allow (matching vanilla player starvation rules per difficulty).
 
 ## The `doAnimalStarvation` game rule
 
-Lepidoptera registers a boolean game rule `doAnimalStarvation` (default: `true`). When disabled, entities with `EntityFoodData` will never take starvation damage, even at food level 0. Toggle it in-game:
+Lepidoptera registers a boolean game rule `doAnimalStarvation` (default: `false`). When enabled, entities with a ticking `EntityFoodData` take starvation damage at food level 0. Toggle it in-game:
 
 ```
-/gamerule doAnimalStarvation false
+/gamerule doAnimalStarvation true
 ```
