@@ -2,7 +2,7 @@
 
 `EntityFoodData` provides a hunger system for non-player entities that mirrors vanilla's `FoodData`. It supports food level, saturation, exhaustion, natural regeneration, and starvation damage - all governed by the same game rules that control player hunger, plus a Lepidoptera-specific `doAnimalStarvation` rule.
 
-Lepidoptera injects hunger onto **every** `LivingEntity` automatically. The `EntityFoodData` instance is always present and accessible; it is only ticked (and persisted to NBT) for entity types that have been registered.
+Lepidoptera injects hunger onto **every** `LivingEntity` automatically. The `EntityFoodData` instance is always present and accessible, but it is only ticked (and persisted to NBT) for entity types that have been registered.
 
 ## Registering your entity
 
@@ -26,7 +26,7 @@ The tag is resolved to concrete entity types on server data load and on `/reload
 
 ### By datapack tag
 
-Add your entity type to `lepidoptera_api:ticks_food` in your datapack:
+Add your entity type to `lepidoptera_api:ticks_food` in your datapack or mod:
 
 ```json
 // data/lepidoptera_api/tags/entity_type/ticks_food.json
@@ -47,7 +47,7 @@ HungryEntityRegistry.unregister(EntityType.WOLF);           // direct type
 HungryEntityRegistry.unregister(MyModTags.MY_HUNGRY_ANIMALS); // tag
 ```
 
-Unregistering a direct type takes effect immediately. Unregistering a tag removes it from the registry; entities resolved from that tag remain active until the next server data load or `/reload`. The `lepidoptera_api:ticks_food` tag cannot be unregistered.
+Unregistering a direct type takes effect immediately, however if the entity is populated by a tag, you will have to unregister it again after `/reload`. When unregistering a tag, entities resolved from that tag remain active until the next server data load or `/reload`. The `lepidoptera_api:ticks_food` tag cannot be unregistered.
 
 ## Accessing food data
 
@@ -82,15 +82,15 @@ entity.getFoodData().eat(4, 0.3f);         // explicit food + saturation
 entity.getFoodData().eat(itemStack);       // reads from FOOD component; no hunger check
 ```
 
-> **Prefer `LivingEntityExtensions.eat()` for most use cases.** Direct `EntityFoodData` calls bypass the hunger check and any overriding entity logic.
+> **Prefer `LivingEntityExtensions.eat()` for most use cases.** Direct `EntityFoodData` calls bypass the hunger check and any overriding entity logic, such as `Animal.isFood(ItemStack)` checks.
 
 ### Automatic feeding interaction
 
 For `Animal` subclasses, Lepidoptera's `AnimalMixin` intercepts the player right-click interaction. When a player holds an item that passes `isFood()` and the entity is registered in `HungryEntityRegistry`:
 
 1. `LivingEntityExtensions.eat(itemStack)` is called. If it returns `true` (entity was hungry and accepted the item), the item is consumed from the player's hand.
-2. Vanilla breeding and baby-aging are bypassed for this interaction - the entity ate instead of breeding.
-3. `HAPPY_VILLAGER` particles trickle from the entity for 2 seconds (one particle every 4 ticks).
+2. Vanilla breeding and baby-aging are bypassed for this interaction - the entity ate instead of breeding / aging.
+3. `HAPPY_VILLAGER` particles trickle from the entity, matching the display of the "forced aging" particles from a baby animal.
 
 Unregistered entities behave exactly as in vanilla.
 
@@ -121,11 +121,11 @@ Each tick:
 2. If `naturalRegeneration` is enabled and the entity is hurt:
    - At full food (20) with saturation remaining: heals up to 6 HP per 10 ticks (fast regen).
    - At food ≥ 18: heals 1 HP per 80 ticks (slow regen).
-3. If food level is 0 and `doAnimalStarvation` is enabled, the entity takes 1 starvation damage every 80 ticks. Damage is only applied if health thresholds allow (matching vanilla player starvation rules per difficulty).
+3. If food level is 0, the entity takes 1 starvation damage every 80 ticks down to the minimum health for the current difficulty. Entities will only starve to death if the optional `doAnimalStarvation` gamerule is enabled.
 
 ## The `doAnimalStarvation` game rule
 
-Lepidoptera registers a boolean game rule `doAnimalStarvation` (default: `false`). When enabled, entities with a ticking `EntityFoodData` take starvation damage at food level 0. Toggle it in-game:
+Lepidoptera registers a boolean game rule `doAnimalStarvation` (default: `false`). When enabled, entities with a ticking `EntityFoodData` can starve to death, whereas when it is disabled they will be left with a minimum of half a heart on difficulties which normally induce starvation. Toggle it in-game:
 
 ```
 /gamerule doAnimalStarvation true
