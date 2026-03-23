@@ -1,10 +1,10 @@
 Lepidoptera extends Cloth Config's `YamlConfigSerializer` with comment injection and a nesting interface for multi-section configs.
 
-## `CommentedYamlConfigSerializer<T>`
+# Commented YAML Serializer
 
-A drop-in replacement for `YamlConfigSerializer` that writes `@YamlComment` annotations as YAML comments on serialization.
+`CommentedYamlConfigSerializer` is a drop-in replacement for `YamlConfigSerializer` that writes `@YamlComment` annotations as YAML comments on serialization.
 
-### Setup
+## Setup
 
 Pass it to Cloth Config's `AutoConfig.register`:
 
@@ -22,29 +22,15 @@ new CommentedYamlConfigSerializer<>(definition, configClass, 80)
 
 `MIN_LINE_LENGTH` is enforced automatically; values below the minimum are clamped.
 
-### Custom output path
-
-By default the serializer writes to `config/<name>.yaml` where `<name>` comes from the `@Config` annotation. To write to a subdirectory, pass a relative path as the fourth constructor argument:
-
-```java
-AutoConfig.register(MyConfig.class,
-    (definition, configClass) ->
-        new CommentedYamlConfigSerializer<>(definition, configClass,
-            CommentedYamlConfigSerializer.DEFAULT_LINE_LENGTH,
-            "mymod/config.yaml"));
-```
-
-The path is resolved relative to the platform's config directory (`Platform.getConfigFolder()`). Intermediate directories are created automatically.
-
-### Deserialization
+## Deserialization
 
 On load, the serializer strips YAML directive lines (lines starting with `!!`) before parsing. This prevents class-instantiation directives in config files from causing errors.
 
 ---
 
-## `@YamlComment`
+# YAML Comment Annotation
 
-Annotate config fields, getter methods, or types to generate comments in the output YAML file.
+Use `@YamlComment` to annotate config fields, getter methods, or types to generate comments in the output YAML file.
 
 The annotation is resolved from **public instance fields first**, then from getter methods if no field is found. Config classes using public fields (rather than getter/setter pairs) are fully supported.
 
@@ -91,9 +77,9 @@ starvationDamage: 1.0
 
 ---
 
-## `NestingConfigData<T>`
+# Nested ConfigData
 
-An extension of Cloth Config's `ConfigData` for config classes that can copy their state from another instance. Used for multi-section configs that need to merge network-pushed values with local defaults.
+`NestingConfigData` is an extension of Cloth Config's `ConfigData` for config classes that can copy their state from another instance. Used for multi-section configs that need to merge network-pushed values with local defaults.
 
 ```java
 public interface NestingConfigData<T extends NestingConfigData<T>> extends ConfigData {
@@ -107,4 +93,4 @@ Implement `copyFrom` to do a field-by-field copy from the source instance to `th
 
 ## Network Config Sync (Server to Client)
 
-*See [[Networking]].*
+*See [[Networking#Config-Sync]].*
