@@ -34,7 +34,7 @@ Use `@YamlComment` to annotate config fields, getter methods, or types to genera
 
 The annotation is resolved from **public instance fields first**, then from getter methods if no field is found. Config classes using public fields (rather than getter/setter pairs) are fully supported.
 
-### Attributes
+## Attributes
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
@@ -45,7 +45,7 @@ The annotation is resolved from **public instance fields first**, then from gett
 | `emitType` | `boolean` | `true` | Appends the Java type name to the comment. |
 | `emitChildren` | `boolean` | `true` | Recurses into nested config objects when building the comment map. |
 
-### Example
+## Example
 
 ```java
 @Config(name = "hungry_wolves")
@@ -91,6 +91,6 @@ Implement `copyFrom` to do a field-by-field copy from the source instance to `th
 
 ---
 
-## Network Config Sync (Server to Client)
+# Network Config Sync (Server to Client)
 
 *See [[Networking#Config-Sync]].*
