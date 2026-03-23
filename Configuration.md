@@ -107,4 +107,4 @@ Implement `copyFrom` to do a field-by-field copy from the source instance to `th
 
 ## Network Config Sync (Server to Client)
 
-*See [[Networking/Config-Sync|Config-Sync]].*
+*See [[Networking]].*
