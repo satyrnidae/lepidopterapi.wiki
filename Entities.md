@@ -102,10 +102,10 @@ Unregistered entities behave exactly as in vanilla.
 | `eat(ItemStack)` | Reads `FoodProperties` from the stack's `DataComponents.FOOD` component and calls `eat`. Returns `false` if the stack has no food component. |
 | `tick(LivingEntity)` | Advances the hunger simulation one tick. Called automatically for registered entity types. |
 | `needsFood()` | Returns `true` if food level is below 20. |
-| `getFoodLevel()` | Current food level (0–20). |
+| `getFoodLevel()` | Current food level (0-20). |
 | `getLastFoodLevel()` | Food level as of the previous tick. |
 | `getSaturationLevel()` | Current saturation. |
-| `getExhaustionLevel()` | Current exhaustion (0–40). |
+| `getExhaustionLevel()` | Current exhaustion (0-40). |
 | `addExhaustion(float)` | Adds exhaustion directly. |
 | `setFoodLevel(int)` | Forcibly sets the food level. |
 | `setSaturation(float)` | Forcibly sets the saturation level. |
