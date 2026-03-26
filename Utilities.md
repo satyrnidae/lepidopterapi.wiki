@@ -38,6 +38,43 @@ ResourceLocation loc = ModHelper.newResource("config/mymod.json");
 
 ---
 
+# ModIntegration
+
+`ModIntegration` provides static utilities for safely integrating with optional third-party mods without hard dependencies. Use it for lightweight one-off checks; for full lifecycle integration see [[Compatibility]].
+
+## Methods
+
+| Method | Description |
+|--------|-------------|
+| `isModLoaded(modId)` | Returns `true` if the given mod is loaded. Delegates to `Platform.isModLoaded`. |
+| `ifModLoaded(modId, action)` | Runs the `Runnable` only if the mod is loaded. |
+| `fromModOrDefault(modId, supplier, fallback)` | Returns `supplier.get()` if the mod is loaded, else returns `fallback` (may be `null`). |
+| `loadClass(className, superType)` | Loads a class by name; returns `Optional.empty()` if not found or wrong type. |
+| `instantiate(className, superType)` | Loads and instantiates a class; returns `Optional.empty()` on any failure (logs WARN). |
+
+## Usage
+
+```java
+// Simple presence check
+if (ModIntegration.isModLoaded("jei")) {
+    // ...
+}
+
+// Conditional block
+ModIntegration.ifModLoaded("create", () -> {
+    CreateIntegration.registerRecipes();
+});
+
+// Safe instantiation of an optional integration class
+Optional<MyInterface> impl =
+        ModIntegration.instantiate("com.example.compat.CreateImpl", MyInterface.class);
+impl.ifPresent(MyInterface::register);
+```
+
+Both `loadClass` and `instantiate` use the mod class loader so that all loaded mod classes are resolvable by name.
+
+---
+
 # NotInitializable
 
 A base guard for utility (static-only) classes and mixin classes that should never be instantiated.
