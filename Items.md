@@ -26,13 +26,13 @@ The Depleted Alembic is registered to the `HEAD` slot, controlled by the same `a
 
 The Alchemical Alembic (`lepidoptera_api:alchemical_alembic`) is a **test item** bundled with Lepidoptera API. It exists solely to provide a concrete, playable item for verifying the breakable crafting, furnace fuel damage, and equipment registry features at runtime. It is not intended as gameplay content.
 
-It is the charged form of the [[Items/Depleted-Alembic]]. When it breaks - either during a crafting recipe or as furnace fuel - it yields a Depleted Alembic that must be recharged.
+It is the charged form of the [[Depleted Alembic|Items#Depleted-Alembic]]. When it breaks - either during a crafting recipe or as furnace fuel - it yields a Depleted Alembic that must be recharged.
 
 ## Crafting
 
 Shapeless recipe. Ingredients:
 
-- 1 × [[Items/Depleted-Alembic|Depleted Alembic]]
+- 1 × [[Depleted Alembic|Items#Depleted-Alembic]]
 - 1 × Any Soul Fire Base Block (tag `minecraft:soul_fire_base_blocks`, e.g. Soul Soil, Soul Sand)
 - 1 × Any Candle (tag `minecraft:candles`)
 - 1 × Glowstone Dust
