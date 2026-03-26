@@ -1,18 +1,44 @@
-# Alchemical Alembic
+# Depleted Alembic
 
-<img style="float: right; margin: 0 0 20px 20px;" width="255" height="301" alt="image" src="https://github.com/user-attachments/assets/bc932801-d0ff-44f0-b6f1-e8f087fb40b8" />
-
-The Alchemical Alembic (`lepidoptera_api:alchemical_alembic`) is a **test item** bundled with Lepidoptera API. It exists solely to provide a concrete, playable item for verifying the breakable crafting, furnace fuel damage, and equipment registry features at runtime. It is not intended as gameplay content.
+The Depleted Alembic (`lepidoptera_api:depleted_alembic`) is the spent form of the [[Items/Alchemical-Alembic]]. It is produced when the Alchemical Alembic breaks during a crafting recipe or exhausts itself as furnace fuel. It must be recharged by crafting it into a new Alchemical Alembic.
 
 ## Crafting
 
 ```
-[ ]  [I]  [ ]
-[S]  [F]  [G]
+[N]  [I]  [ ]
+[ ]  [B]  [ ]
 [I]  [ ]  [I]
 ```
 
-`I` = Iron Ingot, `F` = Glass Bottle, `S` = Soul Soil, `G` = Glowstone Dust
+`N` = Iron Nugget, `I` = Iron Ingot, `B` = Glass Bottle
+
+Stack size: 16 (stackable unlike the Alchemical Alembic).
+
+## Equipment slot
+
+The Depleted Alembic is registered to the `HEAD` slot, controlled by the same `alchemicalAlembicCanShiftClick` config option as the Alchemical Alembic.
+
+---
+
+# Alchemical Alembic
+
+![Alchemical Alembic](https://github.com/user-attachments/assets/bc932801-d0ff-44f0-b6f1-e8f087fb40b8)
+
+The Alchemical Alembic (`lepidoptera_api:alchemical_alembic`) is a **test item** bundled with Lepidoptera API. It exists solely to provide a concrete, playable item for verifying the breakable crafting, furnace fuel damage, and equipment registry features at runtime. It is not intended as gameplay content.
+
+It is the charged form of the [[Items/Depleted-Alembic]]. When it breaks - either during a crafting recipe or as furnace fuel - it yields a Depleted Alembic that must be recharged.
+
+## Crafting
+
+Shapeless recipe. Ingredients:
+
+- 1 × [[Items/Depleted-Alembic|Depleted Alembic]]
+- 1 × Any Soul Fire Base Block (tag `minecraft:soul_fire_base_blocks`, e.g. Soul Soil, Soul Sand)
+- 1 × Any Candle (tag `minecraft:candles`)
+- 1 × Glowstone Dust
+- 1 × Blaze Powder
+
+Result: 1 × Alchemical Alembic
 
 ## Properties
 
@@ -20,23 +46,27 @@ The Alchemical Alembic (`lepidoptera_api:alchemical_alembic`) is a **test item**
 |----------|-------|
 | ID | `lepidoptera_api:alchemical_alembic` |
 | Durability | 5 |
-| Crafting remainder | Itself (damaged) |
+| Crafting remainder | Itself (damaged); **Depleted Alembic** when fully broken |
+| Fuel remainder | Itself (damaged, 2 per use); **Depleted Alembic** when fully broken |
 | Repairable | No - blocked by `Repairable.preventRepair()` |
 | Equipment slot | `HEAD` |
-| Fuel burn time | 200 ticks (1 smelt) |
+| Fuel burn time | 200 ticks (1 smelt) per use |
 
 ## Breakable crafting recipes
 
-The alembic participates in two test recipes, each using `damage: 1`. After each craft, the alembic is returned to the crafting grid with 1 additional damage point. After 5 crafts it breaks and the slot is left empty.
+The alembic participates in five test recipes using the breakable recipe types. After each craft the alembic is returned to the crafting grid with additional damage. When the alembic's durability reaches zero it is replaced by a **Depleted Alembic** instead of disappearing.
 
-### Shapeless - Alembic + Iron Ingot → Gold Ingot
+| Recipe | Type | Damage | Ingredients | Result |
+|--------|------|--------|-------------|--------|
+| Gold from Iron | Shapeless | 1 | Alembic + Iron Ingot | Gold Ingot |
+| Gold from Coal | Shapeless | 3 | Alembic + Coal | Gold Ingot |
+| Gold from Emerald | Shapeless | 0 | Alembic + Emerald | Gold Ingot |
+| Gunpowder | Shaped | 1 | Soul Sand cross + Alembic center | Gunpowder |
+| Diamond | Shaped | `Short.MAX_VALUE` | Coal ×8 surrounding Alembic | Diamond |
 
-Ingredients: 1 × Alchemical Alembic, 1 × Iron Ingot
-Result: 1 × Gold Ingot
+The Diamond recipe always breaks a non-fresh alembic (and a fresh one too, since `Short.MAX_VALUE` far exceeds the 5-point durability). It is purely a stress test for the depletion path.
 
-See [[Items/Breakable-Shapeless-Recipe]] for the recipe type.
-
-### Shaped - Soul Sand Cross → Gunpowder
+### Gunpowder recipe pattern
 
 ```
 [ ]  [S]  [ ]
@@ -45,13 +75,22 @@ See [[Items/Breakable-Shapeless-Recipe]] for the recipe type.
 ```
 
 `S` = Soul Sand, `A` = Alchemical Alembic
-Result: 1 × Gunpowder
 
-See [[Items/Breakable-Shaped-Recipe]] for the recipe type.
+### Diamond recipe pattern
+
+```
+[C]  [C]  [C]
+[C]  [A]  [C]
+[C]  [C]  [C]
+```
+
+`C` = Coal, `A` = Alchemical Alembic
+
+See [[Items/Breakable-Shaped-Recipe]] and [[Items/Breakable-Shapeless-Recipe]] for the recipe types.
 
 ## Furnace fuel
 
-Placing the alembic in the furnace fuel slot burns for 200 ticks. Because the alembic is its own crafting remainder and is damageable, the [[Items/Furnace-Fuel-Damage]] mixin returns it with 1 additional damage after each use. After 5 uses the item breaks and nothing is returned.
+Placing the alembic in the furnace fuel slot burns for 200 ticks (1 smelt). The [[Items/Furnace-Fuel-Damage]] mixin applies **2 damage** after each use. After 2–3 uses (depending on remaining durability) the item breaks and a **Depleted Alembic** is placed in the fuel slot instead of nothing.
 
 ## Creative tab
 
@@ -68,8 +107,8 @@ Shift-clicking from the hotbar or inventory also equips it directly, controlled 
 | Option | Default | Description |
 |--------|---------|-------------|
 | `enableAlchemicalAlembicRecipes` | `true` | Loads the breakable alembic crafting recipes. Requires a server restart or `/reload`. Synced to clients on join. |
-| `alchemicalAlembicCanShiftClick` | `true` | Allows shift-click equip to the `HEAD` slot. Requires a server restart. Synced to clients on join. |
-| `showAlembicInCreativeTabs` | `true` | Shows the alembic in the Creative menu's Tools & Utilities tab. |
+| `alchemicalAlembicCanShiftClick` | `true` | Allows shift-click equip to the `HEAD` slot for both alembic items. Requires a server restart. Synced to clients on join. |
+| `showAlembicInCreativeTabs` | `true` | Shows both alembic items in the Creative menu's Tools & Utilities tab. |
 
 ---
 
