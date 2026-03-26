@@ -86,7 +86,7 @@ The Diamond recipe always breaks a non-fresh alembic (and a fresh one too, since
 
 `C` = Coal, `A` = Alchemical Alembic
 
-See [[Breakable Shaped Recipe|Items#Breakable-Shaped-Recipe]] and [[Breakable Shapeless Recipe|Items#Breakable-Shapeless-Recipe]] for the recipe types.
+See [[Breakable Shaped Recipe|Items#BreakableShapedRecipe]] and [[Breakable Shapeless Recipe|Items#BreakableShapelessRecipe]] for the recipe types.
 
 ## Furnace fuel
 
@@ -171,7 +171,7 @@ It is registered automatically by Lepidoptera during initialization under the ID
 
 ## BreakableShapelessRecipe
 
-`BreakableShapelessRecipe` is a shapeless crafting recipe that applies damage to damageable crafting-remaining items instead of returning them undamaged. It is the shapeless equivalent of [[Breakable Shaped Recipe|Items#Breakable-Shaped-Recipe]].
+`BreakableShapelessRecipe` is a shapeless crafting recipe that applies damage to damageable crafting-remaining items instead of returning them undamaged. It is the shapeless equivalent of [[Breakable Shaped Recipe|Items#BreakableShapedRecipe]].
 
 ### JSON format
 
@@ -198,7 +198,7 @@ It is registered automatically by Lepidoptera during initialization under the ID
 
 ### Damage logic
 
-Identical to [[Breakable Shaped Recipe|Items#Breakable-Shaped-Recipe]]:
+Identical to [[Breakable Shaped Recipe|Items#BreakableShapedRecipe]]:
 
 1. If the ingredient's item has no `craftingRemainingItem`, nothing is returned (same as vanilla).
 2. If the remaining item **cannot be depleted** (e.g., a bucket), it is returned undamaged (same as vanilla).
@@ -228,7 +228,7 @@ This behavior is automatic - no recipe or configuration is required. It applies 
 
 ### Relationship to breakable recipes
 
-This feature is independent of [[Breakable Shaped Recipe|Items$Breakable-Shaped-Recipe]] and [[Breakable Shapeless Recipe|Items#Breakable-Shapeless-Recipe]]. Those recipes apply configurable damage to crafting-remaining items in the crafting grid; this mixin applies a fixed 1 damage to fuel remaining items in the furnace.
+This feature is independent of [[Breakable Shaped Recipe|Items$BreakableShapedRecipe]] and [[Breakable Shapeless Recipe|Items#BreakableShapelessRecipe]]. Those recipes apply configurable damage to crafting-remaining items in the crafting grid; this mixin applies a fixed 1 damage to fuel remaining items in the furnace.
 
 ---
 
