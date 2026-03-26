@@ -1,6 +1,6 @@
 # Depleted Alembic
 
-The Depleted Alembic (`lepidoptera_api:depleted_alembic`) is the spent form of the [[Items/Alchemical-Alembic]]. It is produced when the Alchemical Alembic breaks during a crafting recipe or exhausts itself as furnace fuel. It must be recharged by crafting it into a new Alchemical Alembic.
+The Depleted Alembic (`lepidoptera_api:depleted_alembic`) is the spent form of the [[Alchemical Alembic|Items#Alchemical-Alembic]]. It is produced when the Alchemical Alembic breaks during a crafting recipe or exhausts itself as furnace fuel. It must be recharged by crafting it into a new Alchemical Alembic.
 
 ## Crafting
 
